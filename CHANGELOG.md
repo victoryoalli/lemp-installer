@@ -87,6 +87,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- One-line install (`curl ... | sudo bash`): prompts now read the answers from the terminal. stdin was the script itself, so each prompt consumed the next lines of the script and the install could not be answered. Without a terminal the installer stops and shows how to download and run it instead
+
 ### Planned Features
 - PostgreSQL option alongside MySQL
 - Redis installation option
