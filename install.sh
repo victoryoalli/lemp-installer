@@ -28,6 +28,10 @@
 #   sudo ./install.sh -h
 ###############################################################################
 
+# The whole script is wrapped in { ... } so bash reads all of it before
+# running anything (see "Piped install" below). Closed at the end of the file.
+{
+
 set -e  # Exit on error
 
 # Script version
@@ -133,6 +137,21 @@ fi
 FIX_PERMISSIONS_MODE=false
 if [ "${1:-}" = "--fix-permissions" ]; then
     FIX_PERMISSIONS_MODE=true
+fi
+
+###############################################################################
+# Piped install (curl ... | sudo bash): stdin is the script itself, so every
+# prompt would read the next lines of the script instead of the user's answer.
+# Read the answers (and any prompt of apt, certbot, ...) from the terminal.
+###############################################################################
+if [ -z "${BASH_SOURCE[0]:-}" ] && [ ! -t 0 ]; then
+    if ! (: < /dev/tty) 2>/dev/null; then
+        print_error "This installer is interactive and needs a terminal. Download it and run it instead:"
+        echo "  curl -fsSL https://raw.githubusercontent.com/victoryoalli/lemp-installer/refs/heads/main/install.sh -o install.sh"
+        echo "  sudo bash install.sh"
+        exit 1
+    fi
+    exec < /dev/tty
 fi
 
 detect_php_version() {
@@ -1719,3 +1738,7 @@ print_success "Installation complete! 🚀"
 echo ""
 print_info "Documentation: https://github.com/victoryoalli/lemp-installer"
 print_info "Support: https://victoryoalli.me/ubuntu-lemp-install"
+
+# Closes the { at the top. Keep `exit` on this line: after a piped install
+# stdin is the terminal, and bash would otherwise wait there for more script.
+}; exit
